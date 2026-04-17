@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(DPLSecChat LANGUAGES CXX)
+if(WIN32)
+    include(${CMAKE_SOURCE_DIR}/CMakeLists.windows.txt)
+else()
+    include(${CMAKE_SOURCE_DIR}/CMakeLists.linux.txt)
+endif()

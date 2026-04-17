@@ -1,0 +1,41 @@
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(NOT DEFINED ENV{BOOST_ROOT})
+    message(FATAL_ERROR "BOOST_ROOT not set for Linux")
+endif()
+set(BOOST_ROOT $ENV{BOOST_ROOT})
+set(BOOST_LIBRARYDIR $ENV{BOOST_ROOT}/lib)
+set(Boost_NO_SYSTEM_PATHS ON)
+
+find_package(OpenSSL REQUIRED)
+find_package(OpenMP REQUIRED)
+
+# Only link the libraries that exist
+find_package(Boost 1.90.0 REQUIRED COMPONENTS thread json container)
+
+add_executable(dplsec_chat app.cpp crypto.cpp chat_control.cpp chat.cpp)
+
+target_include_directories(dplsec_chat PRIVATE ${Boost_INCLUDE_DIRS})
+
+target_link_libraries(dplsec_chat PRIVATE
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    Boost::thread
+    Boost::json
+    Boost::container
+    OpenMP::OpenMP_CXX
+    pthread
+)
+
+add_custom_command(TARGET dplsec_chat POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        ${CMAKE_SOURCE_DIR}/Main.html
+        $<TARGET_FILE_DIR:dplsec_chat>/Main.html
+)
+
+add_custom_command(TARGET dplsec_chat POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        ${CMAKE_SOURCE_DIR}/Chat.html
+        $<TARGET_FILE_DIR:dplsec_chat>/Chat.html
+)

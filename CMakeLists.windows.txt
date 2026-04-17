@@ -1,0 +1,49 @@
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_definitions(-D_WIN32_WINNT=0x0A00)
+if(NOT DEFINED ENV{OPENSSL_ROOT_DIR})
+    set(OPENSSL_ROOT_DIR "C:/OpenSSL-Win64")
+else()
+    set(OPENSSL_ROOT_DIR $ENV{OPENSSL_ROOT_DIR})
+endif()
+if(NOT DEFINED ENV{BOOST_ROOT})
+    set(BOOST_ROOT "C:/boost_1_90_0")
+else()
+    set(BOOST_ROOT $ENV{BOOST_ROOT})
+endif()
+set(Boost_NO_SYSTEM_PATHS ON)
+set(Boost_LIBRARY_DIRS "${BOOST_ROOT}/lib64-msvc-14.2")
+set(Boost_INCLUDE_DIR "${BOOST_ROOT}")
+find_package(OpenSSL REQUIRED)
+find_package(OpenMP REQUIRED)
+add_definitions(-DBOOST_ERROR_CODE_HEADER_ONLY)
+
+# Manually locate required Boost libs for Windows
+set(BOOST_LIBS_TO_FIND thread json container)
+foreach(lib ${BOOST_LIBS_TO_FIND})
+    find_library(Boost_${lib}_LIBRARY
+        NAMES 
+            libboost_${lib}-vc142-mt-x64-1_90
+            boost_${lib}-vc142-mt-x64-1_90
+            libboost_${lib}-mt-x64
+            boost_${lib}-mt-x64
+        PATHS ${Boost_LIBRARY_DIRS}
+        NO_DEFAULT_PATH
+    )
+    if(Boost_${lib}_LIBRARY)
+        message(STATUS "Found Boost ${lib}: ${Boost_${lib}_LIBRARY}")
+        list(APPEND BOOST_LIBRARIES ${Boost_${lib}_LIBRARY})
+    else()
+        message(FATAL_ERROR "Boost ${lib} not found in ${Boost_LIBRARY_DIRS}")
+    endif()
+endforeach()
+
+add_executable(dplsec_chat app.cpp crypto.cpp chat_control.cpp chat.cpp resources.rc)
+target_include_directories(dplsec_chat PRIVATE ${Boost_INCLUDE_DIR})
+target_link_libraries(dplsec_chat PRIVATE OpenSSL::SSL OpenSSL::Crypto ${BOOST_LIBRARIES} OpenMP::OpenMP_CXX ws2_32 bcrypt)
+add_custom_command(TARGET dplsec_chat POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/Main.html $<TARGET_FILE_DIR:dplsec_chat>/Main.html)
+add_custom_command(TARGET dplsec_chat POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/Chat.html $<TARGET_FILE_DIR:dplsec_chat>/Chat.html)
+if(EXISTS "${OPENSSL_ROOT_DIR}/bin/libcrypto-3-x64.dll")
+    add_custom_command(TARGET dplsec_chat POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENSSL_ROOT_DIR}/bin/libcrypto-3-x64.dll $<TARGET_FILE_DIR:dplsec_chat>/libcrypto-3-x64.dll)
+    add_custom_command(TARGET dplsec_chat POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPENSSL_ROOT_DIR}/bin/libssl-3-x64.dll $<TARGET_FILE_DIR:dplsec_chat>/libssl-3-x64.dll)
+endif()

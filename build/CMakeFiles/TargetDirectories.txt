@@ -1,0 +1,3 @@
+C:/Users/HP/Downloads/DPLSecChat/build_vm/CMakeFiles/dplsec_chat.dir
+C:/Users/HP/Downloads/DPLSecChat/build_vm/CMakeFiles/ALL_BUILD.dir
+C:/Users/HP/Downloads/DPLSecChat/build_vm/CMakeFiles/ZERO_CHECK.dir

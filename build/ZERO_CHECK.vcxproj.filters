@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\HP\Downloads\DPLSecChat\build_vm\CMakeFiles\9bfe4536285ce3de640c006c319c6ea8\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{8923639E-2F97-3824-8609-E6FD2459DDD4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

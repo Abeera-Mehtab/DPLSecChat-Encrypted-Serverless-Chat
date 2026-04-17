@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPLSec Chat - Chat</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* General Theme - Instagram Chat Aesthetic */
+        :root {
+            --color-dark-bg: #000000; /* Deep Black */
+            --color-card-bg: #1a1a1a; /* Darker for sections */
+            --color-text-light: #ffffff; /* Pure White text */
+            --color-text-muted: #b3b3b3; /* Light grey for secondary text */
+            
+            /* Vibrant Instagram-inspired Gradient */
+            --gradient-vibrant: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #9900ff);
+            --color-primary-start: #dc2743; /* Red/Pink */
+            --color-primary-end: #9900ff; /* Deep Purple */
+            
+            --border-radius-xl: 20px;
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* Using system font stack for consistency */
+        }
+
+        body {
+            background-color: var(--color-dark-bg);
+            color: var(--color-text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: stretch; /* Corrected from previous version */
+            padding: 0; /* Corrected from previous version */
+            overflow-x: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1000px; /* Wider chat container */
+            height: 100vh;
+            margin: 0 auto;
+            background-color: var(--color-dark-bg);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        .chat-header {
+            padding: 15px 20px;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #2a2a2a;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .chat-header a {
+            position: absolute;
+            left: 20px;
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.7em;
+            transition: color var(--transition-speed);
+        }
+
+        .chat-header a:hover {
+            color: var(--color-primary-start);
+        }
+
+        /* Chat Window */
+        .chat-window {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #050505; /* Even deeper black for chat area */
+            /* Scrollbar styling */
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-primary-start) #050505;
+        }
+
+        .chat-window::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-window::-webkit-scrollbar-thumb {
+            background-color: var(--color-primary-start);
+            border-radius: 10px;
+        }
+
+        .chat-window::-webkit-scrollbar-track {
+            background-color: #050505;
+        }
+
+        /* Message Bubble */
+        .message {
+            display: flex;
+            max-width: 75%;
+        }
+
+        .message-content {
+            padding: 12px 18px;
+            border-radius: var(--border-radius-xl); /* More rounded corners */
+            color: var(--color-text-light);
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message.received .message-content {
+            background-color: #2a2a2a; /* Dark grey for received messages */
+            border-top-left-radius: var(--border-radius-md); /* Triangle effect */
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+            margin-left: auto;
+        }
+
+        .message.sent .message-content {
+            background: var(--gradient-vibrant); /* Vibrant gradient for sent messages */
+            border-bottom-right-radius: var(--border-radius-md); /* Triangle effect */
+        }
+
+        /* Bottom Chat Entry */
+        .chat-input-area {
+            display: flex;
+            padding: 15px 20px;
+            background-color: #1a1a1a;
+            border-top: 1px solid #2a2a2a;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+
+        .text-input-wrapper {
+            flex-grow: 1;
+            margin-right: 10px;
+            background-color: #000000;
+            border-radius: var(--border-radius-xl);
+            display: flex;
+            align-items: center;
+            padding: 5px 15px;
+            border: 1px solid #333;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            border: none;
+            background: none;
+            color: var(--color-text-light);
+            font-size: 1em;
+            padding: 10px 0;
+            resize: none;
+            min-height: 20px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .chat-input:focus {
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-actions button {
+            background: none;
+            border: none;
+            color: var(--color-text-light);
+            font-size: 1.6em;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: color var(--transition-speed), transform var(--transition-speed);
+        }
+
+        .chat-actions button:hover {
+            color: var(--color-primary-start);
+            transform: scale(1.1);
+        }
+
+        .pin-btn {
+            color: var(--color-text-muted);
+        }
+
+        .send-btn {
+            background: var(--gradient-vibrant);
+            -webkit-background-clip: text;
+             background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Top Header -->
+        <header class="chat-header">
+            <a href="Main.html" title="Back to Main">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <span>Chatting with - <span id="peer-name">[Peer Name]</span> -</span>
+        </header>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chat-window">
+            <!-- Chat messages will be dynamically inserted here -->
+        </div>
+
+        <!-- Bottom Chat Entry -->
+        <div class="chat-input-area">
+            <div class="text-input-wrapper">
+                <textarea class="chat-input" id="message-input" placeholder="Type a message..." rows="1"></textarea>
+            </div>
+            <div class="chat-actions">
+                <button class="pin-btn" id="pin-btn" title="Send Image">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <button class="send-btn" id="send-btn" title="Send Message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const peerNameElement = document.getElementById('peer-name');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const chatWindow = document.getElementById('chat-window');
+            const ws = new WebSocket('ws://' + window.location.host);
+
+            // --- Get Peer Info from URL ---
+            const urlParams = new URLSearchParams(window.location.search);
+            const peerName = urlParams.get('peer_name') || 'Unknown Peer';
+            const peerIp = urlParams.get('peer_ip') || 'Unknown IP';
+            peerNameElement.textContent = peerName;
+            
+            // Chat session started with: ${peerName} (${peerIp})
+
+            // --- Function to add a message to the chat window ---
+            function addMessage(text, type) {
+                const messageContainer = document.createElement('div');
+                messageContainer.classList.add('message', type);
+
+                const messageContent = document.createElement('div');
+                messageContent.classList.add('message-content');
+                messageContent.textContent = text;
+
+                messageContainer.appendChild(messageContent);
+                chatWindow.appendChild(messageContainer);
+                
+                // Auto-scroll to the bottom
+                chatWindow.scrollTo({
+                    top: chatWindow.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+
+            // Initial chat history is loaded from the local C++ agent.
+            
+            // --- Textarea Auto-resize Logic ---
+            function autoResize() {
+                messageInput.style.height = 'auto';
+                messageInput.style.height = messageInput.scrollHeight + 'px';
+            }
+            messageInput.addEventListener('input', autoResize);
+
+            // --- Message Sending Logic ---
+            function sendMessage() {
+                const messageText = messageInput.value.trim();
+                if (messageText === '') return;
+
+                // 1. Display the message as 'sent'
+                addMessage(messageText, 'sent');
+
+                // 2. Clear input and reset size
+                messageInput.value = '';
+                messageInput.style.height = 'auto'; // Reset height
+                messageInput.focus();
+
+                // Send the message to the C++ backend via WebSocket (handles encryption, fragmentation, and P2P sending).
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'send', to: peerIp, message: messageText }));
+                } else {
+                    ws.addEventListener('open', () => {
+                        ws.send(JSON.stringify({ type: 'send', to: peerIp, message: messageText }));
+                    }, { once: true });
+                }
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+
+            messageInput.addEventListener('keypress', (e) => {
+                // Check for Enter key without Shift (to allow Shift+Enter for new line)
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault(); // Prevent default new line behavior
+                    sendMessage();
+                }
+            });
+
+            // --- Pin Button Logic (Placeholder) ---
+            const pinBtn = document.getElementById('pin-btn');
+            pinBtn.addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = () => {
+                    const file = input.files && input.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const arr = new Uint8Array(reader.result);
+                        let binary = '';
+                        for (let i = 0; i < arr.length; i++) binary += String.fromCharCode(arr[i]);
+                        const b64 = btoa(binary);
+                        if (ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({ type: 'send_image', to: peerIp, image: b64 }));
+                        } else {
+                            ws.addEventListener('open', () => {
+                                ws.send(JSON.stringify({ type: 'send_image', to: peerIp, image: b64 }));
+                            }, { once: true });
+                        }
+                        addMessage('[Image sent]', 'sent');
+                    };
+                    reader.readAsArrayBuffer(file);
+                };
+                input.click();
+            });
+            
+            // The C++ agent will push received messages to the frontend via WebSocket.
+            ws.addEventListener('message', (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'message') {
+                        if (data.from === peerIp) {
+                            addMessage(data.content, 'received');
+                        }
+                    } else if (data.type === 'image') {
+                        if (data.from === peerIp && typeof data.data === 'string') {
+                            const img = document.createElement('img');
+                            img.style.maxWidth = '60%';
+                            img.style.borderRadius = '12px';
+                            img.src = 'data:image/*;base64,' + data.data;
+                            const messageContainer = document.createElement('div');
+                            messageContainer.classList.add('message', 'received');
+                            const messageContent = document.createElement('div');
+                            messageContent.classList.add('message-content');
+                            messageContent.appendChild(img);
+                            messageContainer.appendChild(messageContent);
+                            chatWindow.appendChild(messageContainer);
+                            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+                        }
+                    }
+                } catch (e) {}
+            });
+        });
+    </script>
+</body>
+</html>
